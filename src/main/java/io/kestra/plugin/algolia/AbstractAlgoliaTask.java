@@ -1,5 +1,6 @@
 package io.kestra.plugin.algolia;
 
+import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 
@@ -47,7 +48,7 @@ public abstract class AbstractAlgoliaTask<T extends io.kestra.core.models.tasks.
             Routes all Algolia calls through this proxy. Set `type: HTTP` (or `SOCKS`) together with `address` and `port`; \
             leaving `type` at its default `DIRECT` with an `address` set is rejected. \
             For an `HTTP` proxy, `username` and `password` are sent as Basic `Proxy-Authorization`; render them from secrets. \
-            SOCKS authentication is not supported."""
+            If only one of `username`/`password` is set, the other is sent as an empty string. SOCKS authentication is not supported."""
     )
     @PluginProperty(group = "connection")
     protected ProxyConfiguration proxy;
@@ -102,9 +103,9 @@ public abstract class AbstractAlgoliaTask<T extends io.kestra.core.models.tasks.
         var credentials = Credentials.basic(username == null ? "" : username, password == null ? "" : password);
         return (route, response) ->
         {
-            // Already tried with credentials: give up instead of looping on a 407.
+            // Already tried with credentials: fail with an actionable message instead of looping on a 407.
             if (response.request().header("Proxy-Authorization") != null) {
-                return null;
+                throw new IOException("Proxy rejected the credentials (407): check proxy.username and proxy.password");
             }
             return response.request().newBuilder().header("Proxy-Authorization", credentials).build();
         };
