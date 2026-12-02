@@ -9,6 +9,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +28,6 @@ import io.kestra.core.models.executions.LogEntry;
 import io.kestra.core.models.property.Property;
 import io.kestra.core.queues.QueueFactoryInterface;
 import io.kestra.core.queues.QueueInterface;
-import io.kestra.core.runners.RunContext;
 import io.kestra.core.runners.RunContextFactory;
 import io.kestra.core.utils.TestsUtils;
 
@@ -171,7 +171,7 @@ class ProxyTest {
     }
 
     private static List<String> causeMessages(Throwable t) {
-        var messages = new java.util.ArrayList<String>();
+        var messages = new ArrayList<String>();
         for (var c = t; c != null; c = c.getCause()) {
             messages.add(String.valueOf(c.getMessage()));
         }
@@ -211,7 +211,7 @@ class ProxyTest {
             .password(Property.ofValue(PASSWORD))
             .build();
         var task = search(proxy);
-        RunContext runContext = TestsUtils.mockRunContext(runContextFactory, task, Map.of());
+        var runContext = TestsUtils.mockRunContext(runContextFactory, task, Map.of());
 
         assertTimeoutPreemptively(Duration.ofSeconds(50), () -> assertThrows(Exception.class, () -> task.run(runContext)));
 
