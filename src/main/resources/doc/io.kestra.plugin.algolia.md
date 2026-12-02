@@ -4,7 +4,7 @@ Index, search, and delete records in Algolia from Kestra flows.
 
 ## Authentication
 
-Set `applicationId` to your Algolia application ID and `apiKey` to your Algolia Admin API Key (both required). Store secrets in [secrets](https://kestra.io/docs/concepts/secret) and set connection properties on each task.
+Set `applicationId` to your Algolia application ID and `apiKey` to your Algolia Admin API Key (both required). Store secrets in [secrets](https://kestra.io/docs/concepts/secret) and set connection properties on each task. To reach Algolia through a proxy, set the optional `proxy` property (`type: HTTP`, `address`, `port`, and optionally `username`/`password`).
 
 ## Tasks
 
